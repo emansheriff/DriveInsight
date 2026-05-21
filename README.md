@@ -9,13 +9,6 @@ AI-powered ADAS validation platform that analyzes dashcam footage in real time t
 * Timestamped event timeline
 * QA-ready report generation
 
-## Tech Stack
-* Python
-* FastAPI
-* YOLOv8
-* OpenCV
-* PyTorch
-
 ## AI Pipeline
 1. **BADAS-Open** for collision probability estimation
 2. **YOLOv8n** for real-time object detection
@@ -29,6 +22,3 @@ AI-powered ADAS validation platform that analyzes dashcam footage in real time t
 ## Industry Alignment
 * ISO 26262 ASIL-B
 * EURO NCAP 2025
-
-## Team
-Developed as a Advanced AI project where system focused on real-world automotive safety validation and AI-powered driving analytics.
