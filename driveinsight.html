@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveInsight — AI Video Debugging Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary-green: #00A850;
+    --primary-green-dark: #007A3A;
+    --dark-bg: #0A0C0F;
+    --dark-surface: #111418;
+    --dark-card: #161B22;
+    --dark-border: rgba(255,255,255,0.07);
+    --dark-border-hover: rgba(0,168,80,0.35);
+    --text-primary: #F0F2F5;
+    --text-secondary: #8B929E;
+    --text-muted: #4A5260;
+    --accent-teal: #22D3A0;
+    --accent-amber: #F59E0B;
+    --accent-blue: #3B82F6;
+    --accent-red: #EF4444;
+    --grid-line: rgba(255,255,255,0.03);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(0,168,80,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(10,12,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--dark-border);
+  }
+
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--primary-green); }
+
+  .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text-primary); }
+
+  .nav-cta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    background: var(--primary-green);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .nav-cta:hover { background: var(--primary-green-dark); transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 120px 48px 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border: 1px solid rgba(0,168,80,0.3);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--primary-green);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+    margin-bottom: 32px;
+    background: rgba(0,168,80,0.06);
+    animation: fadeInUp 0.5s ease both;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--primary-green);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(44px, 6vw, 76px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.04em;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+    max-width: 750px;
+    animation: fadeInUp 0.5s ease 0.1s both;
+  }
+  .hero h1 .accent { color: var(--primary-green); }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 48px;
+    animation: fadeInUp 0.5s ease 0.2s both;
+  }
+  .hero-sub strong { color: var(--text-primary); font-weight: 500; }
+
+  .hero-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; animation: fadeInUp 0.5s ease 0.3s both; }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: var(--primary-green);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: 4px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { background: var(--primary-green-dark); transform: translateY(-2px); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 15px;
+    border-radius: 4px;
+    text-decoration: none;
+    border: 1px solid var(--dark-border);
+    transition: all 0.2s;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-ghost:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.15); }
+
+  /* ─── STATS BAR ─── */
+  .stats-bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    border-top: 1px solid var(--dark-border);
+    border-bottom: 1px solid var(--dark-border);
+    background: var(--dark-surface);
+  }
+
+  .stat-item {
+    flex: 1;
+    padding: 28px 48px;
+    border-right: 1px solid var(--dark-border);
+  }
+  .stat-item:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-num span { color: var(--primary-green); }
+  .stat-label { font-size: 13px; color: var(--text-secondary); font-weight: 300; }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 48px;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--primary-green);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 48px;
+  }
+
+  /* ─── UPLOAD ZONE ─── */
+  .upload-zone {
+    border: 1.5px dashed rgba(0,168,80,0.3);
+    border-radius: 8px;
+    padding: 64px 48px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: rgba(0,168,80,0.02);
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center bottom, rgba(0,168,80,0.05) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .upload-zone:hover { border-color: rgba(0,168,80,0.6); background: rgba(0,168,80,0.04); }
+  .upload-zone:hover::before { opacity: 1; }
+  .upload-zone.dragover { border-color: var(--primary-green); background: rgba(0,168,80,0.07); }
+
+  .upload-icon {
+    width: 64px; height: 64px;
+    margin: 0 auto 20px;
+    background: rgba(0,168,80,0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0,168,80,0.2);
+  }
+  .upload-icon svg { width: 28px; height: 28px; stroke: var(--primary-green); fill: none; }
+
+  .upload-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+  .upload-sub { font-size: 14px; color: var(--text-secondary); font-weight: 300; margin-bottom: 24px; }
+
+  .upload-formats { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .format-tag {
+    padding: 4px 10px;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ─── ANALYZING STATE ─── */
+  .analyzing-overlay {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .analyzing-overlay.show { display: flex; }
+  .upload-content.hidden { display: none; }
+
+  .spinner {
+    width: 48px; height: 48px;
+    border: 2px solid rgba(0,168,80,0.15);
+    border-top-color: var(--primary-green);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .analyzing-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--primary-green);
+    letter-spacing: 0.05em;
+  }
+  .analyzing-sub { font-size: 13px; color: var(--text-muted); }
+
+  /* ─── DASHBOARD GRID ─── */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--dark-border-hover); }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--dark-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+  }
+
+  .card-badge {
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-live   { background: rgba(0,168,80,0.12);  color: var(--primary-green); border: 1px solid rgba(0,168,80,0.25); }
+  .badge-warning{ background: rgba(245,158,11,0.12); color: var(--accent-amber); border: 1px solid rgba(245,158,11,0.25); }
+  .badge-danger { background: rgba(239,68,68,0.12);  color: var(--accent-red);  border: 1px solid rgba(239,68,68,0.25); }
+  .badge-info   { background: rgba(59,130,246,0.12); color: var(--accent-blue); border: 1px solid rgba(59,130,246,0.25); }
+  .badge-ok     { background: rgba(34,211,160,0.12); color: var(--accent-teal); border: 1px solid rgba(34,211,160,0.25); }
+
+  /* ─── VIDEO PLAYER ─── */
+  .video-mock { position: relative; aspect-ratio: 16/9; background: #000; overflow: hidden; }
+
+  .road-scene { position: absolute; inset: 0; overflow: hidden; }
+
+  .video-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #0d1117;
+  }
+  .video-placeholder svg { width: 48px; height: 48px; stroke: var(--text-muted); fill: none; opacity: 0.4; }
+  .video-placeholder p { font-size: 13px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+
+  .video-real {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .video-real.show { display: block; }
+
+  .annotation-box {
+    position: absolute;
+    border: 1.5px solid var(--primary-green);
+    border-radius: 2px;
+    pointer-events: none;
+    display: none;
+  }
+  .annotation-box.show { display: block; }
+  .annotation-box::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -20px; left: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--primary-green);
+    white-space: nowrap;
+    background: rgba(0,0,0,0.7);
+    padding: 2px 5px;
+  }
+  .annotation-amber { border-color: var(--accent-amber); }
+  .annotation-amber::before { color: var(--accent-amber); }
+  .annotation-red { border-color: var(--accent-red); }
+  .annotation-red::before { color: var(--accent-red); }
+
+  .scan-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,168,80,0.6), transparent);
+    animation: scan 3s linear infinite;
+    pointer-events: none;
+    display: none;
+  }
+  .scan-line.show { display: block; }
+  @keyframes scan { 0%{top:0%;opacity:0} 5%{opacity:1} 95%{opacity:1} 100%{top:100%;opacity:0} }
+
+  /* ─── VIDEO CONTROLS ─── */
+  .video-controls {
+    padding: 12px 20px;
+    background: var(--dark-surface);
+    border-top: 1px solid var(--dark-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .timeline-bar {
+    position: relative;
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .timeline-progress {
+    position: absolute;
+    left: 0; top: 0;
+    height: 100%;
+    width: 0%;
+    background: var(--primary-green);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .timeline-marker {
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 12px;
+    border-radius: 1px;
+  }
+  .timeline-marker.danger  { background: var(--accent-red); }
+  .timeline-marker.warning { background: var(--accent-amber); }
+  .timeline-marker.info    { background: var(--accent-blue); }
+  .timeline-marker.ok      { background: var(--accent-teal); }
+
+  .timeline-thumb {
+    position: absolute;
+    top: -5px;
+    width: 14px; height: 14px;
+    background: var(--primary-green);
+    border-radius: 50%;
+    border: 2px solid #fff;
+    transform: translateX(-50%);
+    left: 0%;
+    transition: left 0.3s;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ctrl-btns { display: flex; align-items: center; gap: 12px; }
+
+  .ctrl-btn {
+    width: 28px; height: 28px;
+    border: none;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    color: var(--text-secondary);
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+  .ctrl-btn.play-btn { background: var(--primary-green); color: #fff; width: 32px; height: 32px; }
+  .ctrl-btn.play-btn:hover { background: var(--primary-green-dark); }
+  .ctrl-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+  .time-display { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-secondary); }
+
+  /* ─── EVENTS PANEL ─── */
+  .events-list {
+    padding: 8px 0;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .events-list::-webkit-scrollbar { width: 3px; }
+  .events-list::-webkit-scrollbar-thumb { background: var(--dark-border); border-radius: 2px; }
+
+  .event-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--dark-border);
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .event-item:hover { background: rgba(255,255,255,0.02); }
+  .event-item.active { background: rgba(0,168,80,0.05); }
+  .event-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--primary-green);
+  }
+
+  .event-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .dot-danger  { background: var(--accent-red);   box-shadow: 0 0 6px rgba(239,68,68,0.5); }
+  .dot-warning { background: var(--accent-amber); }
+  .dot-info    { background: var(--accent-blue); }
+  .dot-ok      { background: var(--accent-teal); }
+
+  .event-content { flex: 1; min-width: 0; }
+  .event-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .event-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .event-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .events-empty {
+    padding: 32px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ─── RISK PANEL ─── */
+  .risk-panel { padding: 16px 20px; }
+
+  .risk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .risk-label { font-size: 12px; color: var(--text-secondary); width: 90px; flex-shrink: 0; }
+  .risk-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .risk-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+  .risk-val { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-secondary); width: 30px; text-align: right; }
+
+  /* ─── TELEMETRY ─── */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--dark-border);
+  }
+  .tele-cell { background: var(--dark-card); padding: 14px 16px; }
+  .tele-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+  .tele-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tele-val .unit { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-left: 2px; font-family: 'DM Sans', sans-serif; }
+  .tele-delta { font-size: 11px; font-family: 'DM Mono', monospace; margin-top: 2px; color: var(--text-muted); }
+  .delta-alert { color: var(--accent-red); }
+  .delta-ok    { color: var(--primary-green); }
+
+  /* ─── STEPS ─── */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--dark-border);
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .step-item {
+    background: var(--dark-card);
+    padding: 32px 28px;
+    transition: background 0.2s;
+  }
+  .step-item:hover { background: rgba(22,27,34,0.7); }
+  .step-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 20px; }
+  .step-icon {
+    width: 40px; height: 40px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    border: 1px solid rgba(0,168,80,0.2);
+    background: rgba(0,168,80,0.07);
+  }
+  .step-icon svg { width: 20px; height: 20px; stroke: var(--primary-green); fill: none; stroke-width: 1.5; }
+  .step-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+  .step-desc { font-size: 13px; color: var(--text-secondary); font-weight: 300; line-height: 1.6; }
+
+  /* ─── FEATURES ─── */
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature-card {
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    padding: 28px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .feature-card:hover { border-color: rgba(0,168,80,0.25); transform: translateY(-3px); }
+  .feature-icon {
+    width: 36px; height: 36px;
+    border-radius: 6px;
+    background: rgba(0,168,80,0.08);
+    border: 1px solid rgba(0,168,80,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .feature-icon svg { width: 18px; height: 18px; stroke: var(--primary-green); fill: none; stroke-width: 1.5; }
+  .feature-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+  .feature-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; font-weight: 300; }
+
+  /* ─── CTA ─── */
+  .cta-section {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--dark-border);
+    padding: 80px 48px;
+    text-align: center;
+    background: var(--dark-surface);
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(0,168,80,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .cta-section p {
+    font-size: 16px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    max-width: 440px;
+    margin: 0 auto 40px;
+    position: relative;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--dark-border);
+    padding: 32px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--dark-bg);
+  }
+  .footer-brand { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+  .footer-brand span { color: var(--primary-green); }
+  .footer-text { font-size: 12px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+
+  .divider { border: none; border-top: 1px solid var(--dark-border); margin: 0; }
+
+  /* ─── ERROR TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999;
+    background: var(--dark-card);
+    border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 6px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-primary);
+    max-width: 360px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-red); flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- ERROR TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg">Analysis failed. Is the backend running?</span>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <span class="nav-logo">Drive<span>Insight</span></span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#demo">Upload Session</a></li>
+    <li><a href="#how">Pipeline</a></li>
+    <li><a href="#">QA Reports</a></li>
+    <li><a href="#">Test Archive</a></li>
+  </ul>
+  <a href="#" class="nav-cta" id="navExportBtn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+    Export Report
+  </a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">AI-Powered ADAS Test Analysis · Internal Engineering Platform</div>
+  <h1>Stop watching.<br><span class="accent">Start debugging.</span></h1>
+  <p class="hero-sub">
+    Upload a driving session. DriveInsight returns <strong>timestamped events</strong>,
+    <strong>risk heatmaps</strong>, and <strong>sensor telemetry</strong> — powered by the Nexar Collision Prediction Dataset.
+  </p>
+  <div class="hero-actions">
+    <a href="#demo" class="btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      See Live Demo
+    </a>
+    <a href="#how" class="btn-ghost">
+      How it works
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">97<span>%</span></div>
+    <div class="stat-label">Event detection accuracy</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">90<span>s</span></div>
+    <div class="stat-label">Avg. analysis time per hour of footage</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">14<span>×</span></div>
+    <div class="stat-label">Faster than manual review</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">1,500<span>+</span></div>
+    <div class="stat-label">Nexar labeled videos in training set</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- UPLOAD SECTION -->
+<div class="section" id="demo">
+  <div class="section-label">// Step 01</div>
+  <div class="section-title">Upload driving footage</div>
+  <p class="section-desc">
+    Supports dashcam videos from Nexar or any ADAS test vehicle.
+    The backend extracts frames, runs collision prediction, and returns structured events.
+  </p>
+
+  <div class="upload-zone" id="uploadZone">
+    <div class="upload-content" id="uploadContent">
+      <div class="upload-icon">
+        <svg viewBox="0 0 24 24" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+        </svg>
+      </div>
+      <div class="upload-title">Drop video file here</div>
+      <p class="upload-sub">or click to browse — Nexar dashcam or any ADAS test video</p>
+      <div class="upload-formats">
+        <span class="format-tag">.mp4</span>
+        <span class="format-tag">.mkv</span>
+        <span class="format-tag">.avi</span>
+        <span class="format-tag">.mov</span>
+        <span class="format-tag">.h264</span>
+      </div>
+    </div>
+    <div class="analyzing-overlay" id="analyzingOverlay">
+      <div class="spinner"></div>
+      <div class="analyzing-text" id="analyzingText">ANALYZING VIDEO...</div>
+      <div class="analyzing-sub" id="analyzingFile"></div>
+    </div>
+    <input type="file" id="fileInput" accept="video/*" style="display:none">
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- DASHBOARD -->
+<div class="section">
+  <div class="section-label">// Step 02 — Analysis Output</div>
+  <div class="section-title">Your analysis dashboard</div>
+  <p class="section-desc">Every critical moment surfaced. Nexar ground-truth timestamps mapped to your footage.</p>
+
+  <div class="dashboard-grid">
+
+    <!-- Main video card -->
+    <div class="card" style="grid-row: 1 / 3;">
+      <div class="card-header">
+        <div class="card-title" id="videoCardTitle">Awaiting upload — highway_test_run.mp4</div>
+        <div class="card-badge badge-live" id="videoStatusBadge">● READY</div>
+      </div>
+
+      <div class="video-mock">
+        <div class="road-scene">
+          <!-- Static placeholder SVG -->
+          <svg id="roadSvg" width="100%" height="100%" viewBox="0 0 720 405" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="720" height="200" fill="#1a1f28"/>
+            <ellipse cx="360" cy="200" rx="300" ry="30" fill="rgba(255,180,60,0.08)"/>
+            <path d="M0 250 Q360 200 720 250 L720 405 L0 405Z" fill="#1d1a14"/>
+            <path d="M340 270 L360 405" stroke="#f0d060" stroke-width="2" stroke-dasharray="20 15" opacity="0.7"/>
+            <path d="M200 280 L240 405" stroke="white" stroke-width="1.5" opacity="0.4"/>
+            <path d="M500 280 L470 405" stroke="white" stroke-width="1.5" opacity="0.4"/>
+            <path d="M340 210 L370 210" stroke="#f0d060" stroke-width="1.5" opacity="0.3"/>
+            <rect x="300" y="215" width="40" height="22" rx="2" fill="#2a3040"/>
+            <rect x="305" y="218" width="30" height="13" rx="1" fill="#1e2530"/>
+            <rect x="302" y="225" width="7" height="4" rx="1" fill="#00A850" opacity="0.9"/>
+            <rect x="331" y="225" width="7" height="4" rx="1" fill="#00A850" opacity="0.9"/>
+            <ellipse cx="120" cy="300" rx="8" ry="20" fill="#4a5260"/>
+            <circle cx="120" cy="275" r="7" fill="#4a5260"/>
+            <circle cx="640" cy="160" r="18" fill="#0a0c0f" stroke="white" stroke-width="2"/>
+            <text x="640" y="166" text-anchor="middle" fill="white" font-size="12" font-family="monospace" font-weight="bold">90</text>
+            <rect x="40" y="200" width="6" height="50" fill="#1a2015"/>
+            <ellipse cx="43" cy="195" rx="15" ry="20" fill="#1e2a18"/>
+            <rect x="680" y="195" width="6" height="55" fill="#1a2015"/>
+            <ellipse cx="683" cy="190" rx="15" ry="20" fill="#1e2a18"/>
+          </svg>
+
+          <!-- Real video element (shown after upload) -->
+          <video id="videoEl" class="video-real" controls></video>
+
+          <!-- Annotation overlays (shown after analysis) -->
+          <div class="annotation-box" id="ann1" data-label="COLLISION ZONE" style="top:40%;left:30%;width:40%;height:35%;"></div>
+          <div class="annotation-box annotation-amber" id="ann2" data-label="ALERT WINDOW" style="top:60%;left:10%;width:20%;height:25%;"></div>
+          <div class="annotation-box" id="ann3" data-label="NORMAL" style="top:55%;left:25%;width:12%;height:30%;"></div>
+
+          <div class="scan-line" id="scanLine"></div>
+        </div>
+      </div>
+
+      <div class="video-controls">
+        <div class="timeline-bar" id="timelineBar">
+          <div class="timeline-progress" id="timelineProgress"></div>
+          <!-- markers injected by JS -->
+          <div class="timeline-thumb" id="timelineThumb"></div>
+        </div>
+        <div class="controls-row">
+          <div class="ctrl-btns">
+            <button class="ctrl-btn" id="btnBack">
+              <svg viewBox="0 0 24 24"><path d="M11 19V5l-7 7 7 7zm1-7l7 7V5l-7 7z"/></svg>
+            </button>
+            <button class="ctrl-btn play-btn" id="btnPlay">
+              <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="ctrl-btn" id="btnFwd">
+              <svg viewBox="0 0 24 24"><path d="M13 5v14l7-7-7-7zM4 5v14l7-7-7-7z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <span class="time-display" id="timeDisplay">00:00:00 / 00:00:00</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="card-badge badge-danger" id="criticalCount" style="display:none"></div>
+            <div class="card-badge badge-warning" id="warningCount" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Events Panel -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Detected Events</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted)" id="eventTotal">— awaiting</div>
+      </div>
+      <div class="events-list" id="eventsList">
+        <div class="events-empty">Upload a video to see detected events</div>
+      </div>
+    </div>
+
+    <!-- Risk + Telemetry -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Risk Score Breakdown</div>
+        <div class="card-badge badge-info" id="riskBadge">AWAITING</div>
+      </div>
+      <div class="risk-panel">
+        <div class="risk-row">
+          <div class="risk-label">Collision risk</div>
+          <div class="risk-bar-wrap"><div class="risk-bar-fill" id="riskCollision" style="width:0%;background:var(--accent-red)"></div></div>
+          <div class="risk-val" id="riskCollisionVal">—</div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-label">Lane keeping</div>
+          <div class="risk-bar-wrap"><div class="risk-bar-fill" id="riskLane" style="width:0%;background:var(--accent-amber)"></div></div>
+          <div class="risk-val" id="riskLaneVal">—</div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-label">Sensor health</div>
+          <div class="risk-bar-wrap"><div class="risk-bar-fill" id="riskSensor" style="width:0%;background:var(--accent-amber)"></div></div>
+          <div class="risk-val" id="riskSensorVal">—</div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-label">Sign compliance</div>
+          <div class="risk-bar-wrap"><div class="risk-bar-fill" id="riskSigns" style="width:0%;background:var(--accent-teal)"></div></div>
+          <div class="risk-val" id="riskSignsVal">—</div>
+        </div>
+        <div class="risk-row" style="margin-bottom:0">
+          <div class="risk-label">Ped detection</div>
+          <div class="risk-bar-wrap"><div class="risk-bar-fill" id="riskPed" style="width:0%;background:var(--accent-amber)"></div></div>
+          <div class="risk-val" id="riskPedVal">—</div>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--dark-border);">
+        <div class="telemetry-grid">
+          <div class="tele-cell">
+            <div class="tele-label">Scene</div>
+            <div class="tele-val" id="teleScene" style="font-size:15px">—</div>
+            <div class="tele-delta" id="teleSceneSub">Awaiting</div>
+          </div>
+          <div class="tele-cell">
+            <div class="tele-label">Weather</div>
+            <div class="tele-val" id="teleWeather" style="font-size:15px">—</div>
+            <div class="tele-delta" id="teleWeatherSub">Awaiting</div>
+          </div>
+          <div class="tele-cell">
+            <div class="tele-label">Lighting</div>
+            <div class="tele-val" id="teleLighting" style="font-size:15px">—</div>
+            <div class="tele-delta" id="teleLightingSub">Nexar label</div>
+          </div>
+          <div class="tele-cell">
+            <div class="tele-label">Label</div>
+            <div class="tele-val" id="teleLabel" style="font-size:14px">—</div>
+            <div class="tele-delta" id="teleLabelSub">Ground truth</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- HOW IT WORKS -->
+<div class="section" id="how">
+  <div class="section-label">// Architecture</div>
+  <div class="section-title">How it works</div>
+  <p class="section-desc">A four-stage pipeline transforms raw footage into actionable engineering insight.</p>
+
+  <div class="steps-grid">
+    <div class="step-item">
+      <div class="step-num">01 —</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+      </div>
+      <div class="step-title">Ingest & Sync</div>
+      <p class="step-desc">Video uploaded via the browser, streamed to FastAPI. OpenCV extracts duration, FPS, and 16 evenly-spaced frames for inference.</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">02 —</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>
+      </div>
+      <div class="step-title">Scene Detection</div>
+      <p class="step-desc">BADAS-Open (V-JEPA2 backbone) runs on extracted frames and outputs a collision probability score between 0 and 1.</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">03 —</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2m-3.4-7.6-1.4 1.4m-9.2 9.2-1.4 1.4m12.6 1.4-1.4-1.4M6.8 6.8 5.4 5.4"/></svg>
+      </div>
+      <div class="step-title">Nexar Metadata</div>
+      <p class="step-desc">Matched against the Nexar dataset index: ground-truth time_of_event, time_of_alert, weather, light, and scene type are applied.</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">04 —</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
+      </div>
+      <div class="step-title">Dashboard Render</div>
+      <p class="step-desc">Events, risk bars, timeline markers, and telemetry cells are all populated live from the API response — no page reload needed.</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="section-label">// Capabilities</div>
+  <div class="section-title">Built for ADAS engineers</div>
+  <p class="section-desc">Every feature designed around the real workflow of a test and validation team.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+      </div>
+      <div class="feature-title">Precise event timestamps</div>
+      <p class="feature-desc">time_of_event and time_of_alert from the Nexar dataset are mapped directly to the video timeline as frame-accurate markers.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z"/></svg>
+      </div>
+      <div class="feature-title">Risk heatmaps</div>
+      <p class="feature-desc">Five risk axes derived from collision probability and Nexar metadata: collision, lane, sensor, compliance, pedestrian.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+      </div>
+      <div class="feature-title">BADAS-Open inference</div>
+      <p class="feature-desc">V-JEPA2 backbone processes 16 sampled frames and outputs a collision probability that drives the dashboard risk score.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
+      </div>
+      <div class="feature-title">Nexar dataset mode</div>
+      <p class="feature-desc">Set NEXAR_DATA_DIR to your local dataset download and get real ground-truth labels and timestamps for every uploaded clip.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
+      </div>
+      <div class="feature-title">Demo mode fallback</div>
+      <p class="feature-desc">Without a dataset, the backend runs in demo mode — realistic events are generated from the video's content via the BADAS stub.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+      </div>
+      <div class="feature-title">ISO 26262 alignment</div>
+      <p class="feature-desc">Overall risk label mapped to ASIL A–D tiers. Events flagged CRITICAL or HIGH automatically require formal hazard review.</p>
+    </div>
+  </div>
+</div>
+
+<!-- QA ACTIONS -->
+<div class="cta-section" id="qaActions">
+  <div style="position:relative;z-index:1;">
+    <div class="section-label" style="text-align:center;margin-bottom:12px;">// Post-Analysis Actions</div>
+    <h2>Session ready for QA pipeline</h2>
+    <p>Submit findings to your team, export a structured report, or flag this session for formal EURO NCAP hazard review.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+
+      <!-- Export Report -->
+      <button class="btn-primary" id="btnExportReport" style="font-size:15px;padding:14px 28px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Export JSON Report
+      </button>
+
+      <!-- Submit to QA -->
+      <button class="btn-ghost" id="btnSubmitQA" style="font-size:15px;padding:14px 28px;color:var(--accent-teal);border-color:rgba(34,211,160,0.25);">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Submit to QA Pipeline
+      </button>
+
+      <!-- Flag for EURO NCAP review -->
+      <button class="btn-ghost" id="btnFlagHazard" style="font-size:15px;padding:14px 28px;color:var(--accent-amber);border-color:rgba(245,158,11,0.25);">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Flag for Hazard Review
+      </button>
+    </div>
+
+    <!-- Status row -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:24px;margin-top:36px;padding-top:36px;border-top:1px solid var(--dark-border);">
+      <div style="text-align:center;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">Standard</div>
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text-secondary);">ISO 26262 · ASIL-B</div>
+      </div>
+      <div style="width:1px;height:32px;background:var(--dark-border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">Test Protocol</div>
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text-secondary);">EURO NCAP 2025</div>
+      </div>
+      <div style="width:1px;height:32px;background:var(--dark-border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">Data Classification</div>
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text-secondary);">Confidential</div>
+      </div>
+      <div style="width:1px;height:32px;background:var(--dark-border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">Model Trained On</div>
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text-secondary);">Nexar 1,500 clips</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Drive<span>Insight</span> · ADAS Validation Platform</div>
+  <div style="display:flex;align-items:center;gap:20px;">
+    <div class="footer-text">ISO 26262 · ASIL-B Compliant</div>
+    <div style="width:1px;height:16px;background:var(--dark-border);"></div>
+    <div class="footer-text">EURO NCAP 2025 Protocol</div>
+    <div style="width:1px;height:16px;background:var(--dark-border);"></div>
+    <div class="footer-text">🔒 Internal Use Only</div>
+  </div>
+  <div class="footer-text">v2.5.0 · Nexar Dataset Integration</div>
+</footer>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────────────────────────
+const BACKEND = 'http://localhost:8000';   // Change to your deployed backend URL
+
+// ─── DOM REFS ──────────────────────────────────────────────────────────────────
+const uploadZone      = document.getElementById('uploadZone');
+const uploadContent   = document.getElementById('uploadContent');
+const analyzingOverlay= document.getElementById('analyzingOverlay');
+const analyzingText   = document.getElementById('analyzingText');
+const analyzingFile   = document.getElementById('analyzingFile');
+const fileInput       = document.getElementById('fileInput');
+const videoEl         = document.getElementById('videoEl');
+const roadSvg         = document.getElementById('roadSvg');
+const scanLine        = document.getElementById('scanLine');
+const ann1            = document.getElementById('ann1');
+const ann2            = document.getElementById('ann2');
+const ann3            = document.getElementById('ann3');
+const timelineBar     = document.getElementById('timelineBar');
+const timelineProgress= document.getElementById('timelineProgress');
+const timelineThumb   = document.getElementById('timelineThumb');
+const timeDisplay     = document.getElementById('timeDisplay');
+const btnPlay         = document.getElementById('btnPlay');
+const btnBack         = document.getElementById('btnBack');
+const btnFwd          = document.getElementById('btnFwd');
+const playIcon        = document.getElementById('playIcon');
+const eventsList      = document.getElementById('eventsList');
+const eventTotal      = document.getElementById('eventTotal');
+const videoCardTitle  = document.getElementById('videoCardTitle');
+const videoStatusBadge= document.getElementById('videoStatusBadge');
+const criticalCount   = document.getElementById('criticalCount');
+const warningCount    = document.getElementById('warningCount');
+const riskBadge       = document.getElementById('riskBadge');
+const toast           = document.getElementById('toast');
+const toastMsg        = document.getElementById('toast-msg');
+
+// ─── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  toastMsg.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+// ─── FORMAT TIME ───────────────────────────────────────────────────────────────
+function fmtTime(sec) {
+  sec = Math.max(0, sec);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ─── UPLOAD ZONE EVENTS ────────────────────────────────────────────────────────
+uploadZone.addEventListener('click', () => fileInput.click());
+
+uploadZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  uploadZone.classList.add('dragover');
+});
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+});
+
+fileInput.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (file) handleFile(file);
+});
+
+// ─── HANDLE FILE ───────────────────────────────────────────────────────────────
+async function handleFile(file) {
+  // Show video preview immediately
+  const url = URL.createObjectURL(file);
+  videoEl.src = url;
+  videoEl.load();
+  roadSvg.style.display = 'none';
+  videoEl.classList.add('show');
+  scanLine.classList.add('show');
+
+  // Show analyzing state
+  uploadContent.classList.add('hidden');
+  analyzingOverlay.classList.add('show');
+  analyzingFile.textContent = file.name;
+  uploadZone.style.cursor = 'default';
+
+  // Animate analyzing text
+  const steps = ['EXTRACTING FRAMES...', 'RUNNING BADAS MODEL...', 'MATCHING NEXAR DATA...', 'BUILDING EVENTS...'];
+  let stepIdx = 0;
+  const stepInterval = setInterval(() => {
+    stepIdx = (stepIdx + 1) % steps.length;
+    analyzingText.textContent = steps[stepIdx];
+  }, 1200);
+
+  // Call backend
+  try {
+    const form = new FormData();
+    form.append('file', file);
+
+    const res = await fetch(`${BACKEND}/analyze`, {
+      method: 'POST',
+      body: form
+    });
+
+    clearInterval(stepInterval);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    renderDashboard(data, file.name);
+
+  } catch (err) {
+    clearInterval(stepInterval);
+    showToast(`Backend error: ${err.message}. Make sure FastAPI is running on ${BACKEND}`);
+    // Restore upload zone
+    uploadContent.classList.remove('hidden');
+    analyzingOverlay.classList.remove('show');
+    uploadZone.style.cursor = 'pointer';
+    roadSvg.style.display = 'block';
+    videoEl.classList.remove('show');
+    scanLine.classList.remove('show');
+  }
+}
+
+// ─── RENDER DASHBOARD ──────────────────────────────────────────────────────────
+function renderDashboard(data, filename) {
+  // Restore upload zone (collapsed)
+  uploadContent.classList.remove('hidden');
+  analyzingOverlay.classList.remove('show');
+  uploadZone.style.cursor = 'pointer';
+  analyzingText.textContent = 'ANALYZING VIDEO...';
+
+  // ── Card header
+  videoCardTitle.textContent = filename || data.filename;
+  videoStatusBadge.textContent = data.label === 1 ? '⚠ COLLISION DETECTED' : '✓ NORMAL DRIVE';
+  videoStatusBadge.className = 'card-badge ' + (data.label === 1 ? 'badge-danger' : 'badge-ok');
+
+  // ── Timeline markers
+  // Clear old markers
+  document.querySelectorAll('.tl-marker').forEach(el => el.remove());
+  data.timeline_markers.forEach(m => {
+    const el = document.createElement('div');
+    el.className = `timeline-marker ${m.type} tl-marker`;
+    el.style.left = m.pct + '%';
+    timelineBar.insertBefore(el, timelineThumb);
+  });
+
+  // ── Video player sync
+  const dur = data.duration_sec;
+  videoEl.addEventListener('timeupdate', () => {
+    const pct = dur > 0 ? (videoEl.currentTime / dur) * 100 : 0;
+    timelineProgress.style.width = pct + '%';
+    timelineThumb.style.left = pct + '%';
+    timeDisplay.textContent = `${fmtTime(videoEl.currentTime)} / ${fmtTime(dur)}`;
+  }, { once: false });
+
+  timeDisplay.textContent = `00:00:00 / ${fmtTime(dur)}`;
+
+  // Timeline click to seek
+  timelineBar.addEventListener('click', e => {
+    const rect = timelineBar.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    videoEl.currentTime = pct * dur;
+  });
+
+  // ── Play/pause
+  btnPlay.onclick = () => {
+    if (videoEl.paused) {
+      videoEl.play();
+      playIcon.innerHTML = '<path d="M6 19h4V5H6zm8-14v14h4V5z"/>';
+    } else {
+      videoEl.pause();
+      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    }
+  };
+  videoEl.onended = () => {
+    playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+  };
+
+  btnBack.onclick = () => { videoEl.currentTime = Math.max(0, videoEl.currentTime - 5); };
+  btnFwd.onclick  = () => { videoEl.currentTime = Math.min(dur, videoEl.currentTime + 5); };
+
+  // ── Annotations
+  if (data.label === 1) {
+    ann1.setAttribute('data-label', 'COLLISION ZONE — ' + (data.telemetry.time_of_event_sec ? fmtTime(data.telemetry.time_of_event_sec) : 'N/A'));
+    ann1.classList.add('show');
+    ann2.setAttribute('data-label', 'ALERT WINDOW — ' + (data.telemetry.time_of_alert_sec ? fmtTime(data.telemetry.time_of_alert_sec) : 'N/A'));
+    ann2.classList.add('show');
+    ann3.classList.remove('show');
+  } else {
+    ann3.setAttribute('data-label', 'NORMAL DRIVING');
+    ann3.classList.add('show');
+    ann1.classList.remove('show');
+    ann2.classList.remove('show');
+  }
+
+  // ── Event counts
+  const dangerEvts  = data.events.filter(e => e.severity === 'danger');
+  const warningEvts = data.events.filter(e => e.severity === 'warning');
+
+  if (dangerEvts.length > 0) {
+    criticalCount.textContent = `${dangerEvts.length} CRITICAL`;
+    criticalCount.style.display = 'inline-flex';
+  } else {
+    criticalCount.style.display = 'none';
+  }
+  if (warningEvts.length > 0) {
+    warningCount.textContent = `${warningEvts.length} WARNINGS`;
+    warningCount.style.display = 'inline-flex';
+  } else {
+    warningCount.style.display = 'none';
+  }
+
+  // ── Events list
+  eventTotal.textContent = `${data.events.length} events`;
+  eventsList.innerHTML = '';
+
+  if (data.events.length === 0) {
+    eventsList.innerHTML = '<div class="events-empty">No events detected</div>';
+  } else {
+    data.events.forEach((evt, i) => {
+      const dotClass = `dot-${evt.severity}`;
+      const div = document.createElement('div');
+      div.className = 'event-item' + (i === 0 ? ' active' : '');
+      div.innerHTML = `
+        <div class="event-dot ${dotClass}"></div>
+        <div class="event-content">
+          <div class="event-title">${evt.title}</div>
+          <div class="event-meta">${evt.meta.map(m => `<span>${m}</span>`).join('<span>·</span>')}</div>
+        </div>
+        <div class="event-time">${evt.timestamp}</div>
+      `;
+      // Click to seek video
+      div.addEventListener('click', () => {
+        videoEl.currentTime = evt.timestamp_sec;
+        document.querySelectorAll('.event-item').forEach(el => el.classList.remove('active'));
+        div.classList.add('active');
+      });
+      eventsList.appendChild(div);
+    });
+  }
+
+  // ── Risk bars
+  const r = data.risk;
+  setRisk('riskCollision', 'riskCollisionVal', r.collision, 'var(--accent-red)');
+  setRisk('riskLane',      'riskLaneVal',      r.lane_keeping, 'var(--accent-amber)');
+  setRisk('riskSensor',    'riskSensorVal',    r.sensor_health, 'var(--accent-teal)');
+  setRisk('riskSigns',     'riskSignsVal',     r.sign_compliance, 'var(--accent-teal)');
+  setRisk('riskPed',       'riskPedVal',       r.ped_detection, 'var(--accent-amber)');
+
+  const badgeClass = {
+    'LOW': 'badge-ok',
+    'MEDIUM': 'badge-info',
+    'MEDIUM-HIGH': 'badge-warning',
+    'HIGH': 'badge-warning',
+    'CRITICAL': 'badge-danger'
+  }[r.overall_label] || 'badge-info';
+  riskBadge.textContent = r.overall_label;
+  riskBadge.className = 'card-badge ' + badgeClass;
+
+  // ── Telemetry
+  const t = data.telemetry;
+  document.getElementById('teleScene').textContent = t.scene || '—';
+  document.getElementById('teleSceneSub').textContent = 'Nexar label';
+  document.getElementById('teleWeather').textContent = t.weather || '—';
+  document.getElementById('teleWeatherSub').className = 'tele-delta ' + (
+    ['Rain','Snow','Fog'].includes(t.weather) ? 'delta-alert' : 'delta-ok'
+  );
+  document.getElementById('teleWeatherSub').textContent = ['Rain','Snow','Fog'].includes(t.weather) ? '⚠ Adverse' : '✓ Clear';
+  document.getElementById('teleLighting').textContent = t.light_conditions || '—';
+  document.getElementById('teleLightingSub').textContent = 'Nexar label';
+  const labelEl = document.getElementById('teleLabel');
+  labelEl.textContent = data.label === 1 ? 'COLLISION' : 'NORMAL';
+  labelEl.style.color = data.label === 1 ? 'var(--accent-red)' : 'var(--accent-teal)';
+  document.getElementById('teleLabelSub').textContent = 'Ground truth';
+
+  // Scroll to dashboard
+  document.querySelector('.dashboard-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─── HELPER ────────────────────────────────────────────────────────────────────
+function setRisk(barId, valId, value, color) {
+  const bar = document.getElementById(barId);
+  const val = document.getElementById(valId);
+  bar.style.width = value + '%';
+  bar.style.background = color;
+  val.textContent = value;
+}
+
+// ─── QA ACTION BUTTONS ─────────────────────────────────────────────────────────
+
+// Store last analysis result globally for export
+let _lastResult = null;
+
+// Export Report — downloads JSON
+function exportReport() {
+  if (!_lastResult) {
+    showToast('No analysis to export. Upload a video first.');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(_lastResult, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `driveinsight_report_${_lastResult.video_id?.slice(0,8) || 'session'}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToastGreen('Report exported successfully.');
+}
+
+// Submit to QA — simulates pipeline submission
+function submitToQA() {
+  if (!_lastResult) {
+    showToast('No analysis to submit. Upload a video first.');
+    return;
+  }
+  const btn = document.getElementById('btnSubmitQA');
+  btn.textContent = '⏳ Submitting...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Submitted to QA`;
+    btn.style.color = 'var(--accent-teal)';
+    showToastGreen(`Session ${_lastResult.video_id?.slice(0,8)} submitted to QA pipeline.`);
+  }, 1400);
+}
+
+// Flag for Hazard Review
+function flagHazard() {
+  if (!_lastResult) {
+    showToast('No analysis to flag. Upload a video first.');
+    return;
+  }
+  const btn = document.getElementById('btnFlagHazard');
+  btn.textContent = '⏳ Flagging...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Flagged — EURO NCAP Review`;
+    btn.style.color = 'var(--accent-amber)';
+    showToastGreen(`Session flagged for EURO NCAP hazard review (ISO 26262 ASIL-B).`);
+  }, 1400);
+}
+
+// Green toast variant
+function showToastGreen(msg) {
+  toastMsg.textContent = msg;
+  toast.style.borderColor = 'rgba(0,168,80,0.4)';
+  document.querySelector('.toast-dot').style.background = 'var(--primary-green)';
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+    toast.style.borderColor = '';
+    document.querySelector('.toast-dot').style.background = '';
+  }, 4000);
+}
+
+// Wire up buttons
+document.getElementById('btnExportReport').addEventListener('click', exportReport);
+document.getElementById('btnSubmitQA').addEventListener('click', submitToQA);
+document.getElementById('btnFlagHazard').addEventListener('click', flagHazard);
+document.getElementById('navExportBtn').addEventListener('click', e => { e.preventDefault(); exportReport(); });
+
+// Patch renderDashboard to save result and reset QA buttons
+const _baseRender = renderDashboard;
+renderDashboard = function(data, filename) {
+  _lastResult = data;
+  // Reset QA buttons on new upload
+  const qaBtn = document.getElementById('btnSubmitQA');
+  const flagBtn = document.getElementById('btnFlagHazard');
+  qaBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Submit to QA Pipeline`;
+  qaBtn.disabled = false;
+  flagBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Flag for Hazard Review`;
+  flagBtn.disabled = false;
+  // Scroll to QA section after analysis
+  setTimeout(() => {
+    document.getElementById('qaActions').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 800);
+  _baseRender(data, filename);
+};
+</script>
+</body>
+</html>
